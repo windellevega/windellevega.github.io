@@ -1,3 +1,8 @@
+/* IBM Plex, self-hosted Latin subset (from Google Fonts, OFL). Plex Sans is one variable file for all weights. */
+@font-face { font-family: "IBM Plex Sans"; src: url(fonts/plex-sans.woff2) format("woff2"); font-weight: 100 700; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url(fonts/plex-mono-400.woff2) format("woff2"); font-weight: 400; font-display: swap; }
+@font-face { font-family: "IBM Plex Mono"; src: url(fonts/plex-mono-500.woff2) format("woff2"); font-weight: 500; font-display: swap; }
+
 :root {
   color-scheme: dark;
   --paper: #0e2a47;
