@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Windelle John Vega — Software Engineer</title>
+  <meta name="description" content="Windelle John Vega, software engineer in the Philippines. Vue, React, Node.js, TypeScript, PHP and AWS.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+  <script>
+    // set theme before paint: saved choice, else the OS setting
+    document.documentElement.dataset.theme = localStorage.getItem('theme') ||
+      (matchMedia('(prefers-color-scheme: light)').matches ? 'light' : 'dark');
+  </script>
+</head>
+<body>
+  <main id="top">
+    <section class="hero">
+      <div class="hero-card">
+        <div class="zones" aria-hidden="true"><span>1</span><span>2</span><span>3</span><span>4</span></div>
+        <div class="hero-main">
+          <div class="hero-text">
+            <p class="eyebrow">Windelle John Vega</p>
+            <h1>Software Engineer</h1>
+            <div class="dim" aria-label="Building software from 2014 to present"><span>2014 — present</span></div>
+            <p class="tagline">Self-proclaimed Computer Geek. Born curious about almost everything. If I want it, I'll learn it.</p>
+            <div class="actions">
+              <a class="btn btn-primary" href="mailto:windellevega@gmail.com">Email me</a>
+              <a class="btn btn-secondary" href="https://github.com/windellevega">GitHub profile</a>
+            </div>
+          </div>
+
+          <!-- the moment: a terminal session drawn on the sheet -->
+          <figure class="term-fig" aria-hidden="true">
+            <div class="term">
+              <div class="term-bar">~/windelle — zsh</div>
+              <div class="term-body">
+                <p class="cmd" data-type>whoami</p>
+                <p class="out who"><img src="https://github.com/windellevega.png?size=96" width="40" height="40" alt=""><span>Windelle John Vega</span></p>
+                <p class="cmd" data-type>cat role.txt</p>
+                <p class="out">Software Engineer · Sinch ClickSend</p>
+                <p class="cmd" data-type>ls stack/</p>
+                <p class="out ls"><span>vue/</span><span>react/</span><span>node/</span><span>javascript/</span><span>typescript/</span><span>php/</span><span>aws/</span></p>
+                <p class="cmd last"><span class="cursor"></span></p>
+              </div>
+            </div>
+            <figcaption>Fig. 1 — terminal session</figcaption>
+          </figure>
+        </div>
+        <dl class="title-block" aria-label="Drawing title block">
+          <div><dt>Now at</dt><dd>Sinch ClickSend</dd></div>
+          <div><dt>Based in</dt><dd>Philippines</dd></div>
+          <div><dt>Building since</dt><dd>2014</dd></div>
+        </dl>
+      </div>
+    </section>
+
+    <section id="experience" class="sheet">
+      <h2><span class="marker">A</span>Experience</h2>
+      <ol class="timeline">
+        <li data-from="2021-08">
+          <div class="role"><span class="title">Software Engineer</span><span class="org">Sinch ClickSend</span></div>
+          <span class="dates">Aug 2021 – present</span>
+          <div class="track"><span class="bar"></span></div>
+        </li>
+        <li data-from="2015-01">
+          <div class="role"><span class="title">Core Member</span><span class="org">HackTheNorth.ph</span></div>
+          <span class="dates">Jan 2015 – present</span>
+          <div class="track"><span class="bar"></span></div>
+        </li>
+        <li data-from="2014-06" data-to="2021-07">
+          <div class="role"><span class="title">Programmer</span><span class="org">University of Saint Louis</span></div>
+          <span class="dates">Jun 2014 – Jul 2021</span>
+          <div class="track"><span class="bar"></span></div>
+        </li>
+        <li data-from="2014-04" data-to="2015-10">
+          <div class="role"><span class="title">Part-time Computer Science Instructor</span><span class="org">University of Saint Louis</span></div>
+          <span class="dates">Apr 2014 – Oct 2015</span>
+          <div class="track"><span class="bar"></span></div>
+        </li>
+      </ol>
+      <div class="axis" aria-hidden="true"></div>
+    </section>
+
+    <section id="education" class="sheet">
+      <h2><span class="marker">B</span>Education</h2>
+      <ul class="rows">
+        <li><span>Bachelor of Science in Computer Science</span><span class="org">University of Saint Louis</span><span class="num">2014</span></li>
+        <li><span>Bachelor of Science in Information Technology</span><span class="org">University of Saint Louis</span><span class="num">2014</span></li>
+      </ul>
+    </section>
+
+    <section id="stack" class="sheet">
+      <h2><span class="marker">C</span>Stack</h2>
+      <table class="parts">
+        <thead><tr><th>Item</th><th>Part</th><th>Layer</th></tr></thead>
+        <tbody>
+          <tr><td>01</td><td>Vue</td><td>Frontend</td></tr>
+          <tr><td>02</td><td>React</td><td>Frontend</td></tr>
+          <tr><td>03</td><td>JavaScript</td><td>Language</td></tr>
+          <tr><td>04</td><td>TypeScript</td><td>Language</td></tr>
+          <tr><td>05</td><td>Node.js</td><td>Backend</td></tr>
+          <tr><td>06</td><td>PHP</td><td>Backend</td></tr>
+          <tr><td>07</td><td>AWS</td><td>Cloud</td></tr>
+        </tbody>
+      </table>
+    </section>
+
+    <section id="github" class="sheet">
+      <h2><span class="marker">D</span>GitHub</h2>
+      <figure class="heatmap">
+        <figcaption><span id="gh-total">Contributions in the last year</span><a href="https://github.com/windellevega">github.com/windellevega</a></figcaption>
+        <div id="gh-heatmap" class="heatmap-body"><p class="muted">Loading contributions</p></div>
+      </figure>
+      <div class="gh-split">
+        <div>
+          <h3>Languages across my repos</h3>
+          <div id="gh-langs"><p class="muted">Loading languages</p></div>
+        </div>
+        <div>
+          <h3>Recent public pushes</h3>
+          <ul id="gh-activity" class="rows compact"><li class="muted">Loading activity</li></ul>
+        </div>
+      </div>
+    </section>
+
+    <section id="contact" class="sheet">
+      <h2><span class="marker">E</span>Contact</h2>
+      <ul class="rows">
+        <li><span>Email</span><a href="mailto:windellevega@gmail.com">windellevega@gmail.com</a></li>
+        <li><span>GitHub</span><a href="https://github.com/windellevega">github.com/windellevega</a></li>
+        <li><span>LinkedIn</span><a href="https://ph.linkedin.com/in/windellevega">linkedin.com/in/windellevega</a></li>
+      </ul>
+      <footer class="foot">Drawn by Windelle John Vega · <span id="year">2026</span></footer>
+    </section>
+  </main>
+
+  <nav class="tiles" aria-label="Sections">
+    <a href="#experience" title="Experience" aria-label="Experience">A</a>
+    <a href="#education" title="Education" aria-label="Education">B</a>
+    <a href="#stack" title="Stack" aria-label="Stack">C</a>
+    <a href="#github" title="GitHub" aria-label="GitHub">D</a>
+    <a href="#contact" title="Contact" aria-label="Contact">E</a>
+    <button class="theme-toggle" type="button" title="Light or dark" aria-label="Switch light or dark mode">
+      <svg class="icon-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"/></svg>
+      <svg class="icon-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"/></svg>
+    </button>
+  </nav>
+
+  <script src="main.js"></script>
+</body>
+</html>
