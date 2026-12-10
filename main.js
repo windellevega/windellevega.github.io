@@ -12,17 +12,46 @@ document.querySelector('.theme-toggle').addEventListener('click', () => {
   localStorage.setItem('theme', next);
 });
 
-// Section tiles: light up the tile for the section crossing mid-screen.
+// Section tiles: light up the tile for the section crossing mid-screen (the hero lights the home tile).
+// The amber block slides from the old tile to the new one.
 const tiles = [...document.querySelectorAll('.tiles a')];
+const hl = document.querySelector('.tile-hl');
+// entrance stagger; the highlight block has no --i, so it lands with the first tile
+document.querySelectorAll('.tiles > :not(.tile-hl)').forEach((t, i) => t.style.setProperty('--i', i));
+let lit = null;
+const light = (hash) => {
+  lit = hash;
+  const on = tiles.find((t) => t.hash === hash);
+  tiles.forEach((t) => t.classList.toggle('on', t === on));
+  // size from the tile itself, so it follows the smaller tiles on narrow screens
+  Object.assign(hl.style, { top: `${on.offsetTop}px`, width: `${on.offsetWidth}px`, height: `${on.offsetHeight}px`, opacity: 1 });
+};
+addEventListener('resize', () => lit && light(lit));
 const spy = new IntersectionObserver((entries) => {
-  for (const e of entries) {
-    if (e.isIntersecting) tiles.forEach((t) => t.classList.toggle('on', t.hash === `#${e.target.id}`));
-  }
+  for (const e of entries) if (e.isIntersecting) light(e.target === document.querySelector('.hero') ? '#top' : `#${e.target.id}`);
 }, { rootMargin: '-45% 0px -50% 0px' });
-document.querySelectorAll('section.sheet').forEach((s) => spy.observe(s));
-// At the top (hero), no section tile is lit.
-new IntersectionObserver(([e]) => { if (e.isIntersecting) tiles.forEach((t) => t.classList.remove('on')); },
-  { rootMargin: '-45% 0px -50% 0px' }).observe(document.querySelector('.hero'));
+document.querySelectorAll('.hero, section.sheet').forEach((s) => spy.observe(s));
+
+// Scroll reveal: each sheet's blocks fade up in sequence each time it comes on screen.
+// No JS or reduced motion: no .reveal class, so everything shows as static HTML.
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  document.documentElement.classList.add('reveal');
+  // Show when the sheet crosses mid-screen (where its content sits), not at its top edge, so the
+  // animation plays in view. Reset once fully off screen, so it replays on every visit and
+  // tile jumps that pass through a sheet don't use its animation up.
+  const reveal = new IntersectionObserver((entries) => {
+    for (const e of entries) if (e.isIntersecting) e.target.classList.add('in');
+  }, { rootMargin: '-45% 0px -50% 0px' });
+  const reset = new IntersectionObserver((entries) => {
+    for (const e of entries) if (!e.isIntersecting) e.target.classList.remove('in');
+  });
+  document.querySelectorAll('section.sheet').forEach((s) => {
+    s.querySelectorAll('h2, .timeline li, .axis, :scope > .rows > li,.parts, .heatmap, .gh-split > div, .foot')
+      .forEach((el, i) => el.style.setProperty('--i', i));
+    reveal.observe(s);
+    reset.observe(s);
+  });
+}
 
 document.getElementById('year').textContent = now.getFullYear();
 
@@ -84,7 +113,7 @@ for (let y = 2014; y <= now.getFullYear(); y += 2) {
       const idx = i + offset, col = Math.floor(idx / 7), row = idx % 7;
       const x = LEFT + col * (C + G), y = TOP + row * (C + G);
       const cls = `l${c.level}${i === last ? ' today' : ''}`;
-      cells += `<rect x="${x}" y="${y}" width="${C}" height="${C}" class="${cls}"><title>${c.count} on ${c.date}</title></rect>`;
+      cells += `<rect x="${x}" y="${y}" width="${C}" height="${C}" class="${cls}" style="--c:${i}"><title>${c.count} on ${c.date}</title></rect>`;
       const m = new Date(c.date).getUTCMonth();
       if (row === 0 && m !== lastMonth) {
         lastMonth = m;
@@ -124,7 +153,14 @@ const langCounts = async () => {
     const rest = sorted.slice(5).reduce((a, [, n]) => a + n, 0);
     if (rest) top.push(['Other', rest]);
     const shade = (i) => (i === 0 ? 'var(--accent)' : `rgba(var(--ink-rgb),${0.75 - i * 0.12})`);
-    const bar = top.map(([, n], i) => `<span style="width:${(n / total) * 100}%;background:${shade(i)}"></span>`).join('');
+    // --s/--w: where each segment starts and how wide it is (%), so the bar fills left to right as one sweep
+    let cum = 0;
+    const bar = top.map(([, n], i) => {
+      const w = (n / total) * 100;
+      const seg = `<span style="width:${w}%;background:${shade(i)};--s:${cum};--w:${w}"></span>`;
+      cum += w;
+      return seg;
+    }).join('');
     const list = top.map(([l, n], i) =>
       `<li><span><span class="swatch" style="background:${shade(i)}"></span>${esc(l)}</span><span class="num">${Math.round((n / total) * 100)}%</span></li>`).join('');
     el.innerHTML = `<div class="langbar" aria-hidden="true">${bar}</div><ul class="langs">${list}</ul>`;

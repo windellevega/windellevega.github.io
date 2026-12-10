@@ -64,8 +64,18 @@ a:hover { text-decoration-color: var(--ink); }
   transition: background-color 150ms var(--ease), color 150ms var(--ease), border-color 150ms var(--ease);
 }
 .tiles a:hover, .tiles .theme-toggle:hover { color: var(--ink); border-color: var(--ink-3); }
-.tiles a.on { background: var(--accent); border-color: var(--accent); color: #1c1407; }
+/* the amber highlight is one block (.tile-hl) that slides behind the tiles to the current one;
+   the lit tile goes see-through so the block shows. z-index -1 keeps it under the tiles, inside the nav. */
+.tiles a.on { background: transparent; border-color: transparent; color: #1c1407; }
+.tile-hl {
+  position: absolute; left: 0; top: 0; z-index: -1; width: 32px; height: 32px; opacity: 0;
+  border-radius: 2px; background: var(--accent); pointer-events: none;
+  transition: top 350ms var(--ease), opacity 200ms var(--ease);
+}
 .tiles .theme-toggle { margin-top: 8px; }
+/* on load, the tiles slide in from the right edge one after another (main.js sets --i) */
+.tiles > * { animation: tile-in 450ms var(--ease) both; animation-delay: calc(var(--i, 0) * 60ms + 300ms); }
+@keyframes tile-in { from { opacity: 0; transform: translateX(24px); } }
 
 main { max-width: 1120px; margin: 0 auto; padding: 0 32px; }
 
@@ -132,10 +142,13 @@ h1 { margin: 0; font-size: 72px; line-height: 1.04; font-weight: 500; letter-spa
 .title-block div { padding: 12px 16px; }
 .title-block div + div { border-left: 1px solid var(--line); }
 .title-block dt { font: 400 12px/16px var(--mono); color: var(--ink-3); }
-.title-block dd { margin: 4px 0 0; font: 400 14px/20px var(--mono); }
+.title-block dd { display: flex; align-items: center; gap: 8px; margin: 4px 0 0; font: 400 14px/20px var(--mono); }
+.title-block .logo { height: 20px; width: auto; object-fit: contain; }
+.title-block .logo[src*="sinch"] { border-radius: 4px; }
+.title-block .flag { width: 24px; height: 12px; flex: none; outline: 1px solid var(--line); }
 
 /* theme toggle icon */
-.theme-toggle svg { width: 16px; height: 16px; }
+.tiles svg { width: 16px; height: 16px; }
 [data-theme="light"] .icon-sun, :root:not([data-theme="light"]) .icon-moon { display: none; }
 
 /* sheets */
@@ -178,7 +191,8 @@ h3 { margin: 0 0 16px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
   padding: 16px 0; border-bottom: 1px dashed var(--line);
 }
 #contact .rows li { grid-template-columns: var(--label-col) 1fr; }
-#contact .rows li span { color: var(--ink-3); font: 400 13px/20px var(--mono); }
+#contact .rows li span { display: inline-flex; align-items: center; gap: 10px; color: var(--ink-3); font: 400 13px/20px var(--mono); }
+#contact .rows svg { width: 16px; height: 16px; flex: none; }
 .num { font: 400 13px/20px var(--mono); color: var(--ink-3); font-variant-numeric: tabular-nums; }
 
 .rows.compact li { grid-template-columns: 1fr auto; gap: 16px; padding: 12px 0; font-size: 14px; }
@@ -191,6 +205,7 @@ h3 { margin: 0 0 16px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
 .parts th { font: 400 12px/16px var(--mono); color: var(--ink-3); }
 .parts td:first-child, .parts td:last-child { font: 400 13px/20px var(--mono); color: var(--ink-2); font-variant-numeric: tabular-nums; }
 .parts td:first-child { width: 64px; }
+.parts svg { width: 16px; height: 16px; margin-right: 12px; vertical-align: -3px; fill: var(--ink-2); }
 
 /* github */
 .heatmap { margin: 0 0 48px; padding: 24px; border: 2px solid var(--ink); background: var(--paper-deep); }
@@ -219,7 +234,29 @@ h3 { margin: 0 0 16px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
 .foot { margin-top: 80px; padding-top: 32px; border-top: 1px solid var(--line); font: 400 12px/16px var(--mono); color: var(--ink-3); }
 
 @keyframes rise { from { opacity: 0; transform: translateY(8px); } }
-@media (prefers-reduced-motion: reduce) { * { animation: none !important; scroll-behavior: auto !important; } }
+
+/* scroll reveal: main.js adds .reveal to <html>, --i to each block, and .in to a sheet once it is on screen */
+.reveal .sheet [style*="--i"] {
+  opacity: 0; transform: translateY(16px);
+  transition: opacity 500ms var(--ease), transform 500ms var(--ease);
+  transition-delay: calc(var(--i) * 70ms);
+}
+.reveal .sheet.in [style*="--i"] { opacity: 1; transform: none; }
+/* experience bars draw left to right after their row appears */
+.reveal .bar { transform: scaleX(0); transform-origin: left; transition: transform 700ms var(--ease) calc(var(--i, 0) * 70ms + 200ms); }
+.reveal .sheet.in .bar { transform: none; }
+/* GitHub: contribution cells pop in day by day; the language bar fills left to right.
+   Animations, not transitions, so they also play when the data arrives after the sheet is in view. */
+.reveal #github:not(.in) .heatmap rect, .reveal #github:not(.in) .langbar span { opacity: 0; }
+.reveal #github.in .heatmap rect {
+  transform-box: fill-box; transform-origin: center;
+  animation: cell 300ms var(--ease) calc(var(--c) * 3ms + 300ms) both;
+}
+.reveal #github.in .langbar span { animation: fill calc(var(--w) * 12ms) linear calc(var(--s) * 12ms + 400ms) both; }
+@keyframes cell { from { opacity: 0; transform: scale(0.3); } }
+@keyframes fill { from { width: 0; } }
+
+@media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; scroll-behavior: auto !important; } }
 
 /* keep content clear of the tiles once the page is narrower than main + tiles */
 @media (max-width: 1240px) { main { padding-right: 64px; } }
@@ -229,7 +266,7 @@ h3 { margin: 0 0 16px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
   main { padding: 0 40px 0 20px; }
   .tiles { right: 4px; }
   .tiles a, .tiles .theme-toggle { width: 26px; height: 26px; font-size: 11px; }
-  .theme-toggle svg { width: 14px; height: 14px; }
+  .tiles svg { width: 14px; height: 14px; }
   .hero { padding: 32px 0 64px; }
   .hero-main { grid-template-columns: 1fr; gap: 40px; padding: 40px 28px 28px; }
   .hero .hero-text h1 { font-size: 44px; }
