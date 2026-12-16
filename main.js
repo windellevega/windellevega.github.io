@@ -18,13 +18,25 @@ document.querySelector('.theme-toggle').addEventListener('click', (e) => {
   };
   if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
 
-  const r = e.currentTarget.getBoundingClientRect();
-  const x = r.left + r.width / 2, y = r.top + r.height / 2;
-  // oversize the mask so the faded edge has cleared the farthest corner by the end
-  const size = (2 * Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) / SOLID;
-  const mask = `radial-gradient(closest-side, #000 ${SOLID * 100}%, transparent)`;
-  document.startViewTransition(swap).ready.then(() => {
-    document.documentElement.animate({
+  // Coordinates come from the transition's own layer, not getBoundingClientRect: on mobile the transition
+  // layer (snapshot containing block) starts under the address bar, the viewport below it, so viewport
+  // coordinates put the ripple an address-bar height off (Chrome on Android). Naming the toggle makes the
+  // browser report where it placed it.
+  const btn = e.currentTarget;
+  btn.style.viewTransitionName = 'theme-toggle';
+  const t = document.startViewTransition(swap);
+  t.finished.finally(() => { btn.style.viewTransitionName = ''; });
+  t.ready.then(() => {
+    const html = document.documentElement;
+    const group = getComputedStyle(html, '::view-transition-group(theme-toggle)');
+    const layer = getComputedStyle(html, '::view-transition');
+    const { e: gx, f: gy } = new DOMMatrix(group.transform);
+    const x = gx + parseFloat(group.width) / 2, y = gy + parseFloat(group.height) / 2;
+    const w = parseFloat(layer.width), h = parseFloat(layer.height);
+    // oversize the mask so the faded edge has cleared the farthest corner by the end
+    const size = (2 * Math.hypot(Math.max(x, w - x), Math.max(y, h - y))) / SOLID;
+    const mask = `radial-gradient(closest-side, #000 ${SOLID * 100}%, transparent)`;
+    html.animate({
       maskImage: [mask, mask],
       maskSize: ['0px 0px', `${size}px ${size}px`],
       maskPosition: [`${x}px ${y}px`, `${x - size / 2}px ${y - size / 2}px`],
