@@ -6,10 +6,31 @@ const fail = (el, what) => {
   el.innerHTML = `<p class="muted">${what} unavailable right now · <a href="${PROFILE}">view on GitHub</a></p>`;
 };
 
-document.querySelector('.theme-toggle').addEventListener('click', () => {
+// Theme toggle: the new theme ripples out from the icon as a soft-edged circle (View Transitions).
+// No API support or reduced motion: instant swap.
+const RIPPLE_MS = 1200;
+const SOLID = 0.8; // the circle is solid to 80% of its radius and fades out over the rest: lower = blurrier edge
+document.querySelector('.theme-toggle').addEventListener('click', (e) => {
   const next = document.documentElement.dataset.theme === 'light' ? 'dark' : 'light';
-  document.documentElement.dataset.theme = next;
-  localStorage.setItem('theme', next);
+  const swap = () => {
+    document.documentElement.dataset.theme = next;
+    localStorage.setItem('theme', next);
+  };
+  if (!document.startViewTransition || matchMedia('(prefers-reduced-motion: reduce)').matches) return swap();
+
+  const r = e.currentTarget.getBoundingClientRect();
+  const x = r.left + r.width / 2, y = r.top + r.height / 2;
+  // oversize the mask so the faded edge has cleared the farthest corner by the end
+  const size = (2 * Math.hypot(Math.max(x, innerWidth - x), Math.max(y, innerHeight - y))) / SOLID;
+  const mask = `radial-gradient(closest-side, #000 ${SOLID * 100}%, transparent)`;
+  document.startViewTransition(swap).ready.then(() => {
+    document.documentElement.animate({
+      maskImage: [mask, mask],
+      maskSize: ['0px 0px', `${size}px ${size}px`],
+      maskPosition: [`${x}px ${y}px`, `${x - size / 2}px ${y - size / 2}px`],
+    // fill: hold the full-screen mask until the transition tears down, or the hidden CSS mask flashes back for a frame
+    }, { duration: RIPPLE_MS, easing: 'cubic-bezier(0.4, 0, 0.2, 1)', fill: 'forwards', pseudoElement: '::view-transition-new(root)' });
+  });
 });
 
 // Section tiles: light up the tile for the section crossing mid-screen (the hero lights the home tile).

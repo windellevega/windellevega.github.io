@@ -156,6 +156,10 @@ h1 { margin: 0; font-size: 72px; line-height: 1.04; font-weight: 500; letter-spa
 .tiles svg { width: 16px; height: 16px; }
 [data-theme="light"] .icon-sun, :root:not([data-theme="light"]) .icon-moon { display: none; }
 
+/* theme ripple: no default crossfade; main.js grows a soft-edged circle mask on the new theme */
+::view-transition-old(root), ::view-transition-new(root) { animation: none; mix-blend-mode: normal; }
+::view-transition-new(root) { mask: linear-gradient(transparent, transparent) no-repeat 0 0 / 0 0; }
+
 /* sheets */
 .sheet { display: flex; flex-direction: column; justify-content: center; padding: 80px 0; border-top: 1px solid var(--line); }
 h2 { display: flex; align-items: center; gap: 12px; margin: 0 0 40px; font-size: 28px; line-height: 1.15; font-weight: 500; }
@@ -178,6 +182,25 @@ h3 { margin: 0 0 16px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
 .title { font-weight: 500; }
 .org { color: var(--ink-2); font-size: 14px; }
 .dates { grid-column: 1; font: 400 12px/16px var(--mono); color: var(--ink-3); }
+/* role details: collapsed under a small "+ Details" toggle */
+.desc { grid-column: 1 / -1; max-width: 68ch; margin-top: 4px; }
+.desc summary {
+  width: fit-content; list-style: none; cursor: pointer;
+  font: 400 12px/20px var(--mono); color: var(--ink-3);
+  transition: color 150ms var(--ease);
+}
+.desc summary::-webkit-details-marker { display: none; }
+.desc summary::before { content: "+ "; color: var(--accent-line); }
+.desc[open] summary::before { content: "− "; }
+.desc summary:hover, .desc summary:focus-visible { color: var(--ink); }
+.desc p { margin: 8px 0 0; font-size: 14px; line-height: 22px; color: var(--ink-2); }
+/* open/close: height slides and text fades. Browsers without ::details-content or interpolate-size toggle instantly */
+.desc { interpolate-size: allow-keywords; }
+.desc::details-content {
+  height: 0; overflow: clip; opacity: 0;
+  transition: height 300ms var(--ease), opacity 300ms var(--ease), content-visibility 300ms allow-discrete;
+}
+.desc[open]::details-content { height: auto; opacity: 1; }
 .track { grid-column: 2; grid-row: 1 / span 2; position: relative; align-self: center; height: 8px; }
 .bar { position: absolute; top: 0; height: 8px; border: 1px solid var(--ink-2); background: rgba(var(--ink-rgb), 0.16); }
 .bar.open { border-right: none; }
