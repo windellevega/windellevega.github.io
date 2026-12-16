@@ -272,17 +272,28 @@ h3 { margin: 0 0 16px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
   .tiles { right: 4px; }
   .tiles a, .tiles .theme-toggle { width: 26px; height: 26px; font-size: 11px; }
   .tiles svg { width: 14px; height: 14px; }
-  .hero { padding: 32px 0 64px; }
-  .hero-main { grid-template-columns: 1fr; gap: 40px; padding: 40px 28px 28px; }
-  .hero .hero-text h1 { font-size: 44px; }
+  /* hero fits one phone screen: smaller type, tighter spacing, shorter terminal */
+  .hero { padding: 16px 0 24px; }
+  .hero-main { grid-template-columns: 1fr; gap: 24px; padding: 28px 20px 20px; }
+  .hero .hero-text h1 { font-size: clamp(28px, 8vw, 40px); }
+  .hero .eyebrow { margin-bottom: 8px; }
+  .hero .dim { margin-top: 12px; }
+  .hero .actions { margin-top: 20px; }
+  .hero .btn { height: 44px; }
   .term-fig { justify-self: stretch; max-width: none; }
-  .term-body { min-height: 0; padding: 16px; font-size: 13px; line-height: 22px; }
+  .term-body { min-height: 0; padding: 12px; font-size: 12px; line-height: 18px; }
+  .term-body .out { margin-bottom: 6px; }
+  /* cat role.txt repeats the hero headline; keep whoami and ls stack/ */
+  .term-body p:nth-child(3), .term-body p:nth-child(4), .term-fig figcaption { display: none; }
   .term::before { inset: 6px -6px -6px 6px; }
   h1 { font-size: 40px; letter-spacing: -0.02em; }
   .tagline { font-size: 18px; line-height: 28px; }
+  .hero .tagline { margin-top: 12px; font-size: 15px; line-height: 22px; }
   .sheet { padding: 64px 0; }
   .title-block { grid-template-columns: 1fr; }
   .title-block div + div { border-left: 0; border-top: 1px solid var(--line); }
+  .title-block div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 12px; }
+  .title-block dd { margin: 0; }
   .timeline li { grid-template-columns: 1fr; }
   .track, .axis { display: none; }
   .rows li, #contact .rows li { grid-template-columns: 1fr; gap: 4px; }

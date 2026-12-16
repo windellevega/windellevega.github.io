@@ -58,7 +58,8 @@ document.getElementById('year').textContent = now.getFullYear();
 // Hero terminal: type each command, then show its output. Static HTML is the no-JS / reduced-motion state.
 (async () => {
   if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
-  const lines = [...document.querySelectorAll('.term-body p')];
+  // skip lines hidden on mobile, or they'd type invisibly as a blank pause
+  const lines = [...document.querySelectorAll('.term-body p')].filter((p) => p.getClientRects().length);
   const wait = (ms) => new Promise((r) => setTimeout(r, ms));
   lines.forEach((p) => p.classList.add('hide'));
   await wait(400);
