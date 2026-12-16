@@ -205,8 +205,9 @@ h3 { margin: 0 0 16px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
 .bar { position: absolute; top: 0; height: 8px; border: 1px solid var(--ink-2); background: rgba(var(--ink-rgb), 0.16); }
 .bar.open { border-right: none; }
 .bar.open::after { content: ""; position: absolute; right: -6px; top: -4px; border: 7px solid transparent; border-left: 6px solid var(--ink-2); border-right: 0; }
-.timeline li:first-child .bar { border-color: var(--accent-line); background: rgba(240, 180, 76, 0.35); }
-.timeline li:first-child .bar::after { border-left-color: var(--accent-line); }
+/* current roles (no end date) are drawn in the accent */
+.timeline li:not([data-to]) .bar { border-color: var(--accent-line); background: rgba(240, 180, 76, 0.35); }
+.timeline li:not([data-to]) .bar::after { border-left-color: var(--accent-line); }
 
 .axis { position: relative; height: 32px; margin-left: calc(var(--label-col) + 32px); border-top: 1px solid var(--ink-3); }
 .tick { position: absolute; top: 0; padding-top: 8px; transform: translateX(-50%); font: 400 12px/16px var(--mono); color: var(--ink-3); }
@@ -317,7 +318,25 @@ h3 { margin: 0 0 16px; font-size: 14px; font-weight: 500; color: var(--ink-2); }
   .title-block div + div { border-left: 0; border-top: 1px solid var(--line); }
   .title-block div { display: flex; justify-content: space-between; align-items: center; gap: 12px; padding: 8px 12px; }
   .title-block dd { margin: 0; }
-  .timeline li { grid-template-columns: 1fr; }
+  /* the bars give way to a vertical history line with a node per role; current roles get a filled accent node */
+  .timeline li { grid-template-columns: 1fr; position: relative; padding-left: 28px; border-bottom: 0; }
+  /* geometry: line and node share one centre (left 6.5px + translateX(-50%)); node centred on the title's middle (27px down) */
+  .timeline li::before {
+    content: ""; position: absolute; left: 6.5px; top: 0; bottom: 0; width: 1px; transform: translateX(-50%);
+    background: repeating-linear-gradient(to bottom, var(--ink-3) 0 4px, transparent 4px 8px); /* dashed */
+  }
+  .timeline li:first-child::before { top: 27px; }
+  .timeline li:last-child::before { bottom: auto; height: 27px; }
+  /* node colours match the desktop bars: tinted fill + ink border, accent for current roles; paper underneath hides the line */
+  .timeline li::after {
+    content: ""; position: absolute; left: 6.5px; top: 20.5px; width: 13px; height: 13px; border-radius: 50%; transform: translateX(-50%);
+    border: 1px solid var(--ink-2);
+    background: linear-gradient(rgba(var(--ink-rgb), 0.16), rgba(var(--ink-rgb), 0.16)), var(--paper);
+  }
+  .timeline li:not([data-to])::after {
+    border-color: var(--accent-line);
+    background: linear-gradient(rgba(240, 180, 76, 0.35), rgba(240, 180, 76, 0.35)), var(--paper);
+  }
   .track, .axis { display: none; }
   .rows li, #contact .rows li { grid-template-columns: 1fr; gap: 4px; }
   .gh-split { grid-template-columns: 1fr; gap: 40px; }
